@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\TagController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -17,3 +18,6 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
+Route::middleware('auth')->group(function () {
+    Route::resource('tags', TagController::class);
+});
