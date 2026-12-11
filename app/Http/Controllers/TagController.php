@@ -15,8 +15,7 @@ class TagController extends Controller
     {
         Tag::create($request->validated());
 
-        return redirect()->route('admin')
-            ->with('success', 'タグを作成しました。');
+        return redirect()->route('admin');
     }
 
     /**
@@ -24,7 +23,7 @@ class TagController extends Controller
      */
     public function edit(Tag $tag)
     {
-        return view('admin.tags.edit');
+        return view('admin.tags.edit', compact('tag'));
     }
 
     /**
@@ -34,8 +33,7 @@ class TagController extends Controller
     {
         $tag->update($request->validated());
 
-        return redirect()->route('admin')
-            ->with('success', 'タグを更新しました。');
+        return redirect()->route('admin');
     }
 
     /**
@@ -45,7 +43,6 @@ class TagController extends Controller
     {
         $tag->delete();
 
-        return redirect()->route('admin')
-            ->with('success', 'タグを削除しました。');
+        return redirect()->route('admin');
     }
 }

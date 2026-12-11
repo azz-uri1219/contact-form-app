@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ContactRequest;
 use App\Models\Contact;
+use App\Models\Category;
+use App\Models\Tag;
 
 class ContactController extends Controller
 {
@@ -12,55 +14,49 @@ class ContactController extends Controller
      */
     public function index()
     {
-        $contacts = Contact::withCount('contacts')->orderBy('created_at', 'desc')->get();
+        $contacts = Contact::all();
 
-        return view('admin.index', compact('contacts'));
+        $categories = Category::all();
+
+        $tags = Tag::all();
+
+        return view('contact.index', compact('contacts', 'categories', 'tags'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function confirm(ContactRequest $request)
     {
-        //
+        $validated = $request->validated();
+
+        $category = Category::findOrFail($validated['category_id']);
+
+        $tags = Tag::whereIn('id', $request->input('tag_ids', []))->get();
+
+        return view('contact.confirm', compact('validated', 'category', 'tags'));
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(ContactRequest $request)
     {
-        //
+        $validated = $request->validated();
+
+        $tagIds = $request->input('tag_ids', []);
+
+        $contact = Contact::create($validated);
+
+        $contact->tags()->attach($tagIds);
+
+        return redirect()->route('contact.thanks');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function thanks()
     {
-        //
+        return view('contact.thanks');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function export(string $id)
     {
         //
     }

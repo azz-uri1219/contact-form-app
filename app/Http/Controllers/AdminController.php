@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Contact;
+use App\Models\Category;
+use App\Models\Tag;
 
 class AdminController extends Controller
 {
@@ -11,7 +13,37 @@ class AdminController extends Controller
      */
     public function index()
     {
-        $contacts = Contact::paginate(7);
+        $query = Contact::query();
+
+        if ($keyword = request('keyword')) {
+            $query->where(function ($q) use ($keyword) {
+                $q->where('first_name', 'like', "%{$keyword}%")
+                    ->orwhere('last_name', 'like', "%{$keyword}%")
+                    ->orwhere('email', 'like', "%{$keyword}%");
+            });
+        }
+
+        if (request('gender') && request('gender') != 0) {
+            $query->where('gender', request('gender'));
+        }
+
+        if (request('category_id')) {
+            $query->where('category_id', request('category_id'));
+        }
+
+        if (request('date')) {
+            $query->whereDate('created_at', request('date'));
+        }
+
+        $contacts = $query->with(['category', 'tags'])
+            ->paginate(7)
+            ->appends(request()->query());
+
+        $categories = Category::all();
+
+        $tags = Tag::all();
+
+        return view('admin.index', compact('contacts', 'categories', 'tags'));
     }
 
     /**
@@ -19,7 +51,7 @@ class AdminController extends Controller
      */
     public function show(Contact $contact)
     {
-        $contact->load('contact');
+        $contact->load('category', 'tags');
 
         return view('admin.show', compact('contact'));
     }
@@ -31,7 +63,6 @@ class AdminController extends Controller
     {
         $contact->delete();
 
-        return redirect()->route('admin')
-            ->with('問い合わせデータが削除されました');
+        return redirect()->route('admin');
     }
 }
