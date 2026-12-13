@@ -161,6 +161,9 @@ COACHTECH お問い合わせフォーム
 
 ## APIエンドポイント一覧
 
+- GET /api/contacts - 問い合わせ一覧取得
+- GET /api/contacts/{id} - 問い合わせ詳細取得
+
 ## 開発環境URL
 
 - 問い合わせフォームのリンク
